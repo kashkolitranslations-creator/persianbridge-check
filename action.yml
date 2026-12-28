@@ -1,0 +1,22 @@
+name: PersianBridge Translation Check
+description: Check placeholders in bilingual CSV, gettext PO and paired JSON translations and detect missing or extra JSON keys.
+author: Ali Kashkoli
+branding:
+  icon: check-circle
+  color: green
+inputs:
+  target:
+    description: Workspace-relative path to a UTF-8 bilingual CSV, translated PO or translated JSON file.
+    required: true
+  source:
+    description: Workspace-relative path to the reference JSON. Required for JSON only.
+    required: false
+    default: ''
+runs:
+  using: composite
+  steps:
+    - name: Compare translation structure
+      uses: kashkolitranslations-creator/persianbridge-ai@c37447918cde5002d9d72845a545c34c86887478
+      with:
+        target: ${{ inputs.target }}
+        source: ${{ inputs.source }}

@@ -1,0 +1,49 @@
+name: Action integration
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Allow matching decimal fields
+        uses: ./
+        with:
+          target: examples/precision.csv
+      - name: Compare paired JSON
+        uses: ./
+        with:
+          source: examples/en.json
+          target: examples/fa.json
+      - name: Check a plural PO catalogue
+        uses: ./
+        with:
+          target: examples/plural.po
+      - name: Exercise a deliberately renamed decimal field
+        id: mismatch
+        continue-on-error: true
+        uses: ./
+        with:
+          target: examples/precision-mismatch.csv
+      - name: Require rejection of the renamed field
+        if: steps.mismatch.outcome != 'failure'
+        run: exit 1
+      - name: Create a document with a missing JSON key
+        run: |
+          printf '%s\n' '{"invoice":{"caption":"صورتحساب {number}"}}' > incomplete.json
+      - name: Exercise a missing JSON key
+        id: missing
+        continue-on-error: true
+        uses: ./
+        with:
+          source: examples/en.json
+          target: incomplete.json
+      - name: Require rejection of the incomplete JSON
+        if: steps.missing.outcome != 'failure'
+        run: exit 1
