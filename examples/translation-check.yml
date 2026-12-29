@@ -21,7 +21,7 @@ jobs:
         with:
           python-version: '3.12'
       - name: Check keys and placeholders
-        uses: kashkolitranslations-creator/persianbridge-check@v1.1.0
+        uses: kashkolitranslations-creator/persianbridge-check@v1.1.1
         with:
           source: locale/en.json
           target: locale/fa.json

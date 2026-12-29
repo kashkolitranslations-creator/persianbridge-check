@@ -27,7 +27,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - uses: kashkolitranslations-creator/persianbridge-check@v1.1.0
+      - uses: kashkolitranslations-creator/persianbridge-check@v1.1.1
         with:
           source: locale/en.json
           target: locale/fa.json
@@ -36,10 +36,10 @@ jobs:
 For a bilingual CSV or a PO catalogue, replace the last step with one of these steps.
 
 ```yaml
-      - uses: kashkolitranslations-creator/persianbridge-check@v1.1.0
+      - uses: kashkolitranslations-creator/persianbridge-check@v1.1.1
         with:
           target: locale/messages.po
-      - uses: kashkolitranslations-creator/persianbridge-check@v1.1.0
+      - uses: kashkolitranslations-creator/persianbridge-check@v1.1.1
         with:
           target: locale/bilingual.csv
 ```
@@ -55,7 +55,7 @@ For v1.1.0, optional inputs include `baseline` for the previous target, `baselin
 
 JSON uses nested objects with string leaves. CSV requires unique headers including `source` and `target`. PO supports translated singular entries and plural forms, with counts of fuzzy, untranslated and obsolete entries skipped. Check plural conventions for your locale. Use files up to 5 MB.
 
-The checker reports numbered findings and totals. It exits 0 for no findings on eligible rows, 1 for review findings and 2 for a setup or input problem. Both nonzero outcomes fail the step. It leaves the files unchanged. A pass cannot establish meaning, factual accuracy or suitability for publication.
+Since v1.1.1, the checker also detects missing or extra anonymous brace fields (`{}`). Literal empty objects and semantic argument order require human review. The checker reports numbered findings and totals. It exits 0 for no findings on eligible rows, 1 for review findings and 2 for a setup or input problem. Both nonzero outcomes fail the step. It leaves the files unchanged. A pass cannot establish meaning, factual accuracy or suitability for publication.
 
 ## Compare with a previous version
 
@@ -69,7 +69,7 @@ To test without adding any third-party action to your workflow, clone this repos
 
 ```sh
 git clone https://github.com/kashkolitranslations-creator/persianbridge-ai.git checker
-git -C checker checkout --detach d07467a862931cc248f86483898343a7d1552fd1
+git -C checker checkout --detach afab924b74f88fa555752f14f227142aaf610f48
 python checker/catalog.py examples/review-current.csv --baseline examples/review-base.csv
 python checker/catalog.py examples/review-regression.csv --baseline examples/review-base.csv
 ```
@@ -80,6 +80,6 @@ The first comparison passes and the second fails with a new placeholder warning.
 
 ## How it runs
 
-Use Linux with Bash and Python 3.10 or newer. The composite action pins [PersianBridge AI](https://github.com/kashkolitranslations-creator/persianbridge-ai/tree/d07467a862931cc248f86483898343a7d1552fd1) by full commit. CSV and JSON need only Python. For PO files the runner downloads a hash-checked polib wheel into a temporary directory. Use reviewed commit SHAs for production workflows and keep sensitive translations and file names out of public repositories and logs.
+Use Linux with Bash and Python 3.10 or newer. The composite action pins [PersianBridge AI](https://github.com/kashkolitranslations-creator/persianbridge-ai/tree/afab924b74f88fa555752f14f227142aaf610f48) by full commit. CSV and JSON need only Python. For PO files the runner downloads a hash-checked polib wheel into a temporary directory. Use reviewed commit SHAs for production workflows and keep sensitive translations and file names out of public repositories and logs.
 
-Read the [format limits](https://github.com/kashkolitranslations-creator/persianbridge-ai/blob/d07467a862931cc248f86483898343a7d1552fd1/docs/CATALOG.md). Report issues with fictional examples only. Released under the MIT licence.
+Read the [format limits](https://github.com/kashkolitranslations-creator/persianbridge-ai/blob/afab924b74f88fa555752f14f227142aaf610f48/docs/CATALOG.md). Report issues with fictional examples only. Released under the MIT licence.

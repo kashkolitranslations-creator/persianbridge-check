@@ -16,6 +16,19 @@ jobs:
         uses: ./
         with:
           target: examples/precision.csv
+      - name: Check matching anonymous fields
+        uses: ./
+        with:
+          target: examples/anonymous.csv
+      - name: Reject a missing anonymous field
+        id: anonymous
+        continue-on-error: true
+        uses: ./
+        with:
+          target: examples/anonymous-mismatch.csv
+      - name: Require rejection of the missing anonymous field
+        if: steps.anonymous.outcome != 'failure'
+        run: exit 1
       - name: Compare paired JSON
         uses: ./
         with:

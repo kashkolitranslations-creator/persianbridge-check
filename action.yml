@@ -28,7 +28,7 @@ runs:
   using: composite
   steps:
     - name: Compare translation structure
-      uses: kashkolitranslations-creator/persianbridge-ai@d07467a862931cc248f86483898343a7d1552fd1
+      uses: kashkolitranslations-creator/persianbridge-ai@afab924b74f88fa555752f14f227142aaf610f48
       with:
         gnu-digits: ${{ inputs.gnu-digits }}
         target: ${{ inputs.target }}
