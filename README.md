@@ -8,6 +8,8 @@ This free GitHub Action checks one bilingual CSV, gettext PO or pair of JSON fil
 
 ## Quick start
 
+[Copy a complete workflow](examples/translation-check.yml) · [Check the same files locally](https://github.com/kashkolitranslations-creator/persianbridge-ai/blob/main/docs/START.md) · [راهنمای فارسی](https://github.com/kashkolitranslations-creator/persianbridge-ai/blob/main/README.fa.md)
+
 Save this workflow as `.github/workflows/translations.yml` in a repository containing `locale/en.json` and `locale/fa.json`. Change the filenames to match your project.
 
 ```yaml
@@ -25,7 +27,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - uses: kashkolitranslations-creator/persianbridge-check@v1.0.0
+      - uses: kashkolitranslations-creator/persianbridge-check@v1.1.0
         with:
           source: locale/en.json
           target: locale/fa.json
@@ -34,10 +36,10 @@ jobs:
 For a bilingual CSV or a PO catalogue, replace the last step with one of these steps.
 
 ```yaml
-      - uses: kashkolitranslations-creator/persianbridge-check@v1.0.0
+      - uses: kashkolitranslations-creator/persianbridge-check@v1.1.0
         with:
           target: locale/messages.po
-      - uses: kashkolitranslations-creator/persianbridge-check@v1.0.0
+      - uses: kashkolitranslations-creator/persianbridge-check@v1.1.0
         with:
           target: locale/bilingual.csv
 ```
@@ -49,7 +51,7 @@ For a bilingual CSV or a PO catalogue, replace the last step with one of these s
 | `target` | Always required. A UTF-8 file under the workspace root. | `locale/fa.json` |
 | `source` | Required for paired JSON only. Omit for CSV and PO. | `locale/en.json` |
 
-For the updated source revision, optional inputs include `baseline` for the previous target, `baseline-source` for the matching previous JSON reference, and `gnu-digits` for translated GNU gettext integers. Use `gnu-digits: 'true'` only for PO files where the runtime accepts local digit flags. See the [format limits](https://github.com/kashkolitranslations-creator/persianbridge-ai/blob/main/docs/CATALOG.md#localised-integer-digits-in-gnu-gettext).
+For v1.1.0, optional inputs include `baseline` for the previous target, `baseline-source` for the matching previous JSON reference, and `gnu-digits` for translated GNU gettext integers. Use `gnu-digits: 'true'` only for PO files where the runtime accepts local digit flags. See the [format limits](https://github.com/kashkolitranslations-creator/persianbridge-ai/blob/main/docs/CATALOG.md#localised-integer-digits-in-gnu-gettext).
 
 JSON uses nested objects with string leaves. CSV requires unique headers including `source` and `target`. PO supports translated singular entries and plural forms, with counts of fuzzy, untranslated and obsolete entries skipped. Check plural conventions for your locale. Use files up to 5 MB.
 
@@ -57,7 +59,7 @@ The checker reports numbered findings and totals. It exits 0 for no findings on 
 
 ## Compare with a previous version
 
-The default branch supports an optional `baseline` input. The original v1.0.0 release runs full checks only. Pin a reviewed commit containing the new inputs when using this mode. Use a trusted previous snapshot and a different path for the proposed translation. For paired JSON also give `baseline-source` for the earlier reference. All paths must be inside the workspace.
+Version 1.1.0 supports an optional `baseline` input. The original v1.0.0 release runs full checks only. Pin a reviewed commit containing the new inputs when using this mode. Use a trusted previous snapshot and a different path for the proposed translation. For paired JSON also give `baseline-source` for the earlier reference. All paths must be inside the workspace.
 
 For example, running with `target: examples/review-current.csv` and `baseline: examples/review-base.csv` reports one existing warning without failing. Substituting `examples/review-regression.csv` replaces it with a different warning, so the step fails. Exit code 2 still fails on invalid inputs. Rerun without a baseline to see whether the entire catalogue is clear. See the [comparison guide](https://github.com/kashkolitranslations-creator/persianbridge-ai/blob/main/docs/CATALOG.md#compare-with-a-previous-version).
 
@@ -67,17 +69,17 @@ To test without adding any third-party action to your workflow, clone this repos
 
 ```sh
 git clone https://github.com/kashkolitranslations-creator/persianbridge-ai.git checker
-git -C checker checkout --detach 4b32d7c134c44079e6e419a892fa794d723073ef
+git -C checker checkout --detach d07467a862931cc248f86483898343a7d1552fd1
 python checker/catalog.py examples/review-current.csv --baseline examples/review-base.csv
 python checker/catalog.py examples/review-regression.csv --baseline examples/review-base.csv
 ```
 
 The first comparison passes and the second fails with a new placeholder warning. No example data leaves your machine. Try a copy of your own public file after checking the behaviour.
 
-[Matching CSV](https://github.com/kashkolitranslations-creator/persianbridge-check/blob/main/examples/precision.csv) should pass. [Changed CSV](https://github.com/kashkolitranslations-creator/persianbridge-check/blob/main/examples/precision-mismatch.csv) should report `row 1: placeholder_mismatch`. The [integration workflow](https://github.com/kashkolitranslations-creator/persianbridge-check/actions/workflows/check.yml) tests all three formats and expects the two deliberately broken examples to fail.
+[Matching CSV](https://github.com/kashkolitranslations-creator/persianbridge-check/blob/main/examples/precision.csv) should pass. [Changed CSV](https://github.com/kashkolitranslations-creator/persianbridge-check/blob/main/examples/precision-mismatch.csv) should report `row 1: placeholder_mismatch`. The [integration workflow](https://github.com/kashkolitranslations-creator/persianbridge-check/actions/workflows/check.yml) tests all three formats and expects deliberately broken examples to fail.
 
 ## How it runs
 
-Use Linux with Bash and Python 3.10 or newer. The composite action pins [PersianBridge AI](https://github.com/kashkolitranslations-creator/persianbridge-ai/tree/4b32d7c134c44079e6e419a892fa794d723073ef) by full commit. CSV and JSON need only Python. For PO files the runner downloads a hash-checked polib wheel into a temporary directory. Use reviewed commit SHAs for production workflows and keep sensitive translations and file names out of public repositories and logs.
+Use Linux with Bash and Python 3.10 or newer. The composite action pins [PersianBridge AI](https://github.com/kashkolitranslations-creator/persianbridge-ai/tree/d07467a862931cc248f86483898343a7d1552fd1) by full commit. CSV and JSON need only Python. For PO files the runner downloads a hash-checked polib wheel into a temporary directory. Use reviewed commit SHAs for production workflows and keep sensitive translations and file names out of public repositories and logs.
 
-Read the [format limits](https://github.com/kashkolitranslations-creator/persianbridge-ai/blob/4b32d7c134c44079e6e419a892fa794d723073ef/docs/CATALOG.md). Report issues with fictional examples only. Released under the MIT licence.
+Read the [format limits](https://github.com/kashkolitranslations-creator/persianbridge-ai/blob/d07467a862931cc248f86483898343a7d1552fd1/docs/CATALOG.md). Report issues with fictional examples only. Released under the MIT licence.
