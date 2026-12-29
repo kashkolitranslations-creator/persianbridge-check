@@ -47,3 +47,23 @@ jobs:
       - name: Require rejection of the incomplete JSON
         if: steps.missing.outcome != 'failure'
         run: exit 1
+      - name: Accept local integer digits only when opted in
+        uses: ./
+        with:
+          target: examples/gnu-digits.po
+          gnu-digits: 'true'
+      - name: Allow a pre-existing warning after reordering
+        uses: ./
+        with:
+          target: examples/review-current.csv
+          baseline: examples/review-base.csv
+      - name: Reject a replacement warning at the same total
+        uses: ./
+        id: replacement
+        continue-on-error: true
+        with:
+          target: examples/review-regression.csv
+          baseline: examples/review-base.csv
+      - name: Verify the replacement failed
+        if: steps.replacement.outcome != 'failure'
+        run: exit 1

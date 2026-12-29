@@ -12,11 +12,26 @@ inputs:
     description: Workspace-relative path to the reference JSON. Required for JSON only.
     required: false
     default: ''
+  baseline:
+    description: Previous target path in the workspace. Fail only for new findings when set.
+    required: false
+    default: ''
+  baseline-source:
+    description: Previous reference JSON. Required only for a JSON baseline.
+    required: false
+    default: ''
+  gnu-digits:
+    description: Allow localised integer digits in c-format GNU gettext PO messages only.
+    required: false
+    default: 'false'
 runs:
   using: composite
   steps:
     - name: Compare translation structure
-      uses: kashkolitranslations-creator/persianbridge-ai@c37447918cde5002d9d72845a545c34c86887478
+      uses: kashkolitranslations-creator/persianbridge-ai@4b32d7c134c44079e6e419a892fa794d723073ef
       with:
+        gnu-digits: ${{ inputs.gnu-digits }}
         target: ${{ inputs.target }}
         source: ${{ inputs.source }}
+        baseline: ${{ inputs.baseline }}
+        baseline-source: ${{ inputs.baseline-source }}
